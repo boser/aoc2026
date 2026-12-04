@@ -6,47 +6,69 @@ def read_input(filename):
         return [l.strip() for l in f.readlines() if l.strip() != '']
 
 
+def check_squares(board: dict, x: int, y: int, size: int) -> int:
+    num_squares = 0
+    
+
+    for offset in range(0,size):
+        coord_2_x = x + size - offset
+        coord_2_y = y + offset
+
+        coord_3_x = coord_2_x - offset
+        coord_3_y = coord_2_y + size - offset
+
+        coord_4_x = x - offset
+        coord_4_y = y + size - offset
+        try:
+            if board[x][y] == '#' \
+                and board[coord_2_x][coord_2_y] == '#' \
+                and board[coord_3_x][coord_3_y] == '#' \
+                and board[coord_4_x][coord_4_y] == '#':
+                    num_squares += 1
+        except KeyError:
+            pass
+
+    return num_squares
+    # if size == 1 \
+    #     and board[x][y] == '#' \
+    #     and board[x+size][y] == '#' \
+    #     and board[x][y+size] == '#' \
+    #     and board[x+size][y+size] == '#':
+    #     return 1
+
+    # rortate by 1 is
+    # 0,0 | 4,0,| 0,4 | 4,4
+    # 1,0 | 4,1 | 0,3 | 3,4
+    # 2,0 | 4,2 | 0,2 | 2,4
+
+
+
 def main():
     input = read_input('input.txt')
 
-    input_ideal_order = 'rrvvvvvbbbbggggyyyyooooo'
-    # so really its just 6 * number of repeats of each char + 5 * 5
-    waypoints = 'roygbv'
+    max_h = max_w = len(input)
 
-    directions = input[0]
-    
-    wpcount = collections.defaultdict(int)
-    for next_wp in directions:
-        wpcount[next_wp]+=1
+    # read into hashmap first
+    board = collections.defaultdict(dict)
+    for y, line in enumerate(input):
+        for x, char in enumerate(line):
+            board[x][y] = char
 
-    
-    total = 0
-    for letter in wpcount:
-        total += 6 * (wpcount[letter] - 1)
-        total += 5
+    x = y = 0
 
-    print(total+1)
+    num = 0
+    max_x = max_y = max_h
+    for x in range(max_x):
+        for y in range(max_y):
+            if board[x][y] != '#':
+                continue
 
-        
-    # need to iterate through each char
+            max_size = max_x # because can rotate
+            s = 1
+            for s in range(1, max_size):
+                num += check_squares(board=board, x=x,y=y,size=s)
 
-    # count = 0
-    # previous_pos = 0
-    # total_distance = 0
-    # for next_wp in directions:
-    #     new_pos = waypoints.find(next_wp)
-    #     print('previous pos ', previous_pos, ' new_pos ', new_pos)
-    #     if new_pos > previous_pos:
-    #         print('advance')
-    #         total_distance += (new_pos - previous_pos)
-    #     else:
-    #         print('loop around')
-    #         total_distance += (new_pos - previous_pos) + len(waypoints)
-    #     print('total_distance ', total_distance)
-        
-    #     previous_pos = new_pos
-
-    # print(total_distance)
+    print(num)
 
 if __name__ == '__main__':
     main()
