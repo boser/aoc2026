@@ -38,6 +38,8 @@ def press_button(cur_buffer: str, button: str) -> str:
     else:
         return new_buffer
 
+sys.setrecursionlimit(10000)
+
 def spam_button(buttons: dict, current_buffer: str, depth: int):
     if depth > 9995:
         return
